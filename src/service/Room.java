@@ -433,25 +433,10 @@ public class Room {
 
         // Định dạng message giống hệt START_GAME để client xử lý đúng
         // Format:
-        // "START_GAME;success;roomId;randomNumber;question;imagePath;currentRound;MAX_ROUNDS;client1Username;client2Username;scoreClient1;scoreClient2;client1Score;client2Score"
-        // Thêm thông tin số ván hiện tại, username, số ván thắng và điểm Score từ
-        // database
-        float client1Score = 0;
-        float client2Score = 0;
-        try {
-            UserModel u1 = new UserController().getUser(client1.getLoginUser());
-            UserModel u2 = new UserController().getUser(client2.getLoginUser());
-            if (u1 != null)
-                client1Score = u1.getScore();
-            if (u2 != null)
-                client2Score = u2.getScore();
-        } catch (Exception e) {
-            System.err.println("Error getting user scores: " + e.getMessage());
-        }
-
+        // "START_GAME;success;roomId;randomNumber;question;imagePath;currentRound;MAX_ROUNDS;scoreClient1;scoreClient2"
+        // Thêm thông tin số ván hiện tại và điểm số vào message
         String data = "START_GAME;success;" + id + ";" + randomNumber + ";" + question + ";" + imagePath + ";"
-                + currentRound + ";" + MAX_ROUNDS + ";" + client1.getLoginUser() + ";" + client2.getLoginUser() + ";"
-                + scoreClient1 + ";" + scoreClient2 + ";" + client1Score + ";" + client2Score;
+                + currentRound + ";" + MAX_ROUNDS + ";" + scoreClient1 + ";" + scoreClient2;
 
         // Gửi thông tin ván mới tới cả hai client
         broadcast(data);

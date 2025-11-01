@@ -442,29 +442,14 @@ public class Client implements Runnable {
             randomNumber = 1;
         }
         
-        // Định dạng message nhất quán với nextRound() - thêm currentRound, MAX_ROUNDS, username, số ván thắng và điểm Score
-        // Format: "START_GAME;success;roomId;randomNumber;question;imagePath;currentRound;MAX_ROUNDS;client1Username;client2Username;scoreClient1;scoreClient2;client1Score;client2Score"
+        // Định dạng message nhất quán với nextRound() - thêm currentRound, MAX_ROUNDS và điểm số
+        // Format: "START_GAME;success;roomId;randomNumber;question;imagePath;currentRound;MAX_ROUNDS;scoreClient1;scoreClient2"
         // Lưu ý: currentRound sẽ được tăng trong startGame(), nên ở đây dùng getCurrentRound() + 1
         int currentRound = joinedRoom.getCurrentRound() + 1; // Ván đầu tiên = 1 (vì currentRound bắt đầu từ 0)
         int maxRounds = joinedRoom.getMaxRounds();
         int scoreClient1 = joinedRoom.getScoreClient1();
         int scoreClient2 = joinedRoom.getScoreClient2();
-        String client1Username = joinedRoom.getClient1().getLoginUser();
-        String client2Username = joinedRoom.getClient2().getLoginUser();
-        
-        // Lấy điểm Score từ database
-        float client1Score = 0;
-        float client2Score = 0;
-        try {
-            UserModel u1 = new UserController().getUser(client1Username);
-            UserModel u2 = new UserController().getUser(client2Username);
-            if (u1 != null) client1Score = u1.getScore();
-            if (u2 != null) client2Score = u2.getScore();
-        } catch (Exception e) {
-            System.err.println("Error getting user scores: " + e.getMessage());
-        }
-        
-        String data = "START_GAME;success;" + roomId + ";" + randomNumber + ";" + question + ";" + imagePath + ";" + currentRound + ";" + maxRounds + ";" + client1Username + ";" + client2Username + ";" + scoreClient1 + ";" + scoreClient2 + ";" + client1Score + ";" + client2Score;
+        String data = "START_GAME;success;" + roomId + ";" + randomNumber + ";" + question + ";" + imagePath + ";" + currentRound + ";" + maxRounds + ";" + scoreClient1 + ";" + scoreClient2;
         
         // Send question here
         joinedRoom.resetRoom();
@@ -522,25 +507,10 @@ public class Client implements Runnable {
                 joinedRoom.setGameSaved(false);
             }
         } 
-        // Thêm điểm số (số ván thắng và Score từ database) vào message kết quả
-        String client1Username = joinedRoom.getClient1().getLoginUser();
-        String client2Username = joinedRoom.getClient2().getLoginUser();
-        
-        // Lấy điểm Score từ database (đã được cập nhật sau khi tính kết quả)
-        float client1Score = 0;
-        float client2Score = 0;
-        try {
-            UserModel u1 = new UserController().getUser(client1Username);
-            UserModel u2 = new UserController().getUser(client2Username);
-            if (u1 != null) client1Score = u1.getScore();
-            if (u2 != null) client2Score = u2.getScore();
-        } catch (Exception e) {
-            System.err.println("Error getting user scores: " + e.getMessage());
-        }
-        
+        // Thêm điểm số vào message kết quả
         String data = "RESULT_GAME;success;" + joinedRoom.getResultData()
-                + ";" + client1Username + ";" + client2Username + ";" + joinedRoom.getId() + ";" + joinedRoom.getResultRes() 
-                + ";" + joinedRoom.getScoreClient1() + ";" + joinedRoom.getScoreClient2() + ";" + client1Score + ";" + client2Score;
+                + ";" + joinedRoom.getClient1().getLoginUser() + ";" + joinedRoom.getClient2().getLoginUser() + ";" + joinedRoom.getId() + ";" + joinedRoom.getResultRes() 
+                + ";" + joinedRoom.getScoreClient1() + ";" + joinedRoom.getScoreClient2();
         System.out.println(data);
         joinedRoom.broadcast(data);
     } 
