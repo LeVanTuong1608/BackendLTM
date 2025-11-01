@@ -1,0 +1,29 @@
+
+CREATE DATABASE IF NOT EXISTS `btlltm` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `btlltm`;
+
+-- Users table
+CREATE TABLE IF NOT EXISTS `users` (
+  `userId` INT NOT NULL AUTO_INCREMENT,
+  `username` VARCHAR(64) NOT NULL,
+  `password` VARCHAR(128) NOT NULL,
+  `score` FLOAT NOT NULL DEFAULT 0,
+  `win` INT NOT NULL DEFAULT 0,
+  `draw` INT NOT NULL DEFAULT 0,
+  `lose` INT NOT NULL DEFAULT 0,
+  `avgCompetitor` FLOAT NOT NULL DEFAULT 0,
+  `avgTime` FLOAT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`userId`),
+  UNIQUE KEY `uk_users_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `history` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `player1` VARCHAR(64) NOT NULL,
+  `player2` VARCHAR(64) NOT NULL,
+  `questId` INT NOT NULL,
+  `result` VARCHAR(32) NOT NULL,
+  `dateStr` VARCHAR(64) NOT NULL,
+  `note` VARCHAR(255) NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
